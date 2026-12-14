@@ -1,94 +1,98 @@
-# HU-01 · Arquitectura del videojuego
+# Arquitectura del videojuego (HU-01)
 
-## T01 · Análisis del código original
-
-| Componente original | Qué hacía | Problema |
-|---|---|---|
-| `MainActivity` | Iniciaba Compose | Ninguno |
-| `GameScreen` | Estado, movimiento, generación de enemigos y dibujo | Concentraba casi toda la lógica: difícil de probar y de ampliar |
-| `GameCanvas` | Dibujaba fondo, nave y enemigos | Ninguno (ya era solo visual) |
-| `PlayerController` | Movía y limitaba la nave | Correcto |
-| `EnemyController` | Movía enemigos | La generación estaba en `GameScreen` |
-| `Player` / `Enemy` | Modelos | `Player` no tenía ancho/alto (necesarios para disparos y colisiones) |
-
-## T02 · Paquetes
+## Paquetes
 
 ```
 com.example.spaceshooter
-├── MainActivity.kt          Punto de entrada
-├── model/                   Datos puros, sin lógica
-│   ├── Player.kt
-│   ├── Enemy.kt
-│   ├── Bullet.kt            (nuevo, HU-02)
-│   ├── GameStatus.kt        (nuevo, base para HU-04)
-│   └── GameState.kt         (nuevo, T03)
-├── controller/              Reglas de cada tipo de objeto
-│   ├── PlayerController.kt
-│   ├── EnemyController.kt
-│   └── BulletController.kt  (nuevo, HU-02)
-├── game/                    Coordinación de la partida
-│   ├── GameConfig.kt        (nuevo) parámetros en un solo lugar
-│   └── GameManager.kt       (nuevo, T04)
-└── ui/                      Solo Compose
-    ├── GameViewModel.kt
-    ├── GameScreen.kt
-    ├── GameCanvas.kt
-    └── GameControls.kt      (nuevo, HU-02)
+├── MainActivity.kt        Punto de entrada y ciclo de vida
+├── model/                 Datos puros (data classes y enums), sin lógica de juego
+├── controller/            Reglas de cada tipo de objeto
+├── game/                  Coordinación de la partida: GameManager, GameConfig, Levels
+├── data/                  Persistencia con DataStore
+├── audio/                 Efectos de sonido y música
+└── ui/                    Jetpack Compose: pantallas, HUD, lienzo y tema
+    ├── game/              Partida: GameCanvas, Hud, GameControls, Overlays, GameScreen
+    ├── screens/           Menú, Instrucciones, Configuración, Récords
+    ├── components/        Botones y contenedores reutilizables
+    └── theme/             Colores y tema
 ```
-
-Los paquetes `audio` y `utils` no se crearon todavía porque aún no hay código que los necesite; se agregarán con HU-11.
 
 ## Diagrama de componentes
 
 ```mermaid
 flowchart TD
-    MA[MainActivity] --> GS[GameScreen]
-    GS -->|gestos, botones, tiempo| GM[GameManager]
-    GS --> GC[GameCanvas]
-    GS --> CT[GameControls]
-    VM[GameViewModel] -->|conserva| GM
+    MA[MainActivity] --> APP[SpaceShooterApp]
+    MA --> VM[GameViewModel]
+    APP --> CANVAS[GameCanvas]
+    APP --> SCREENS[Menú · Juego · Récords · Configuración · Instrucciones]
+    VM --> GM[GameManager]
+    VM --> REPO[GameRepository<br/>DataStore]
+    VM --> SND[SoundManager]
     GM --> PC[PlayerController]
+    GM --> EF[EnemyFactory]
     GM --> EC[EnemyController]
     GM --> BC[BulletController]
+    GM --> CC[CollisionController]
+    GM --> BOSS[BossController]
+    GM --> PU[PowerUpController]
+    GM --> FX[EffectsController]
     GM -->|mutableStateOf| ST[(GameState)]
-    ST -->|Compose redibuja| GC
-    ST --> P[Player]
-    ST --> E[Enemy]
-    ST --> B[Bullet]
-    GM -.-> CFG[GameConfig]
+    GM -->|eventos| VM
+    ST --> CANVAS
+    ST --> SCREENS
 ```
 
-## Flujo de un cuadro
+## Diagrama de clases del modelo
 
-1. `GameScreen` ejecuta un bucle con `withFrameNanos` y llama a `GameManager.update(dt)`.
-2. `GameManager` pide a cada controlador mover sus objetos y crea un `GameState` nuevo.
-3. Como `state` está en un `mutableStateOf`, Compose detecta el cambio y `GameCanvas` se redibuja.
+```mermaid
+classDiagram
+    class GameObject { <<interface>> x y width height bounds }
+    class GameState { status lives score level levelPhase activePowerUps }
+    GameObject <|.. Player
+    GameObject <|.. Enemy
+    GameObject <|.. Bullet
+    GameObject <|.. EnemyBullet
+    GameObject <|.. Boss
+    GameObject <|.. PowerUp
+    Enemy --> EnemyType
+    EnemyType --> MovementPattern
+    PowerUp --> PowerUpType
+    GameState --> Player
+    GameState --> "*" Enemy
+    GameState --> "*" Bullet
+    GameState --> "0..1" Boss
+    GameState --> Score
+    GameState --> GameStatus
+```
 
-## T05 · Separación de responsabilidades
+## Un cuadro del juego
 
-| Clase | Responsabilidad única |
+1. `SpaceShooterApp` ejecuta un bucle con `withFrameNanos` y llama a `GameViewModel.onFrame(dt)`.
+2. `GameManager.update(dt)` ejecuta, en orden: temporizadores → enemigos → proyectiles → jefe → colisiones → progreso de nivel → disparo automático.
+3. Cada paso crea un `GameState` nuevo con `copy()`. Como está en un `mutableStateOf`, Compose redibuja.
+4. `GameManager` deja eventos (`GameEvent`): el ViewModel reproduce sonidos y guarda el resultado al terminar.
+
+## Responsabilidades
+
+| Clase | Responsabilidad |
 |---|---|
-| `GameState` | Guardar la foto completa de la partida |
-| `GameManager` | Decidir el orden de las acciones en cada cuadro |
-| `*Controller` | Reglas de un tipo de objeto (crear, mover, límites) |
-| `GameConfig` | Valores ajustables (tamaños, velocidades, tiempos) |
-| `GameScreen` | Conectar Compose con `GameManager` |
-| `GameCanvas` / `GameControls` | Dibujar y capturar toques |
+| `GameState` | Foto completa e inmutable de la partida |
+| `GameManager` | Orden de las acciones y consecuencias (puntos, vidas, niveles, estados) |
+| `CollisionController` | Detectar intersecciones; no cambia vidas ni puntos |
+| `EnemyFactory` | Crear enemigos según su tipo y el nivel |
+| `EnemyController` / `BossController` | Movimiento y ataques |
+| `PowerUpController` / `EffectsController` | Mejoras, estrellas y explosiones |
+| `Levels` | Reglas de dificultad de cada nivel |
+| `GameRepository` | Guardar y leer historial y preferencias |
+| `SoundManager` | Reproducir efectos y música |
+| `GameViewModel` | Unir lógica, Android y navegación |
+| `ui/*` | Dibujar y capturar toques, sin reglas de juego |
 
-## T06 · Estado observable — decisiones
+## Decisiones técnicas
 
-- **`GameState` inmutable + `mutableStateOf`**: cada cambio es un `copy()`. Compose solo necesita observar una variable, y nunca dibuja un estado a medias.
-- **Listas inmutables (`List`) en vez de `mutableStateListOf`**: al reemplazar la lista completa, el cambio siempre se detecta. Con una lista mutable sería fácil modificarla en un lugar y olvidar que Compose debe enterarse.
-- **Movimiento según el tiempo (`dt`)**: la velocidad es la misma en pantallas de 60 Hz y de 120 Hz.
-- **Tamaños proporcionales a la pantalla** (`GameConfig`): el juego se ve igual en cualquier resolución.
-- **`GameManager` sin dependencias de Android**: se puede probar con JUnit normal (ver `app/src/test`).
-
-## Criterios de aceptación
-
-| Criterio | Cómo se verifica |
-|---|---|
-| Compila sin errores | Build › Make Project |
-| Responsabilidades en clases y paquetes | Estructura anterior |
-| La lógica no depende de `GameScreen` | `GameManagerTest` prueba la lógica sin interfaz |
-| Los cambios se reflejan en pantalla | Contador de proyectiles/enemigos en la esquina superior |
-| Funcionalidades anteriores intactas | Nave abajo, movimiento limitado, enemigos aleatorios que bajan y desaparecen |
+- **Estado inmutable + `mutableStateOf`**: Compose observa una sola variable y nunca dibuja un estado a medias.
+- **`GameManager` sin Android**: toda la lógica se prueba con JUnit (66 pruebas).
+- **Movimiento por tiempo (`dt`)**: misma velocidad a 60 Hz y 120 Hz; `dt` se limita a 0.05 s para evitar saltos.
+- **Tamaños proporcionales a la pantalla** (`GameConfig`): mismo juego en cualquier resolución.
+- **Eventos en vez de llamadas directas a audio**: la lógica no sabe que existe el sonido.
+- **DataStore y no Room**: pocos datos y simples (historial y 3 preferencias), sin necesidad de tablas.

@@ -8,18 +8,18 @@ Los story points son una propuesta: ajústenlos en equipo.
 
 | Issue | Prioridad | Puntos | Sprint | Labels | Status |
 |---|---|---|---|---|---|
-| HU-01 Reestructuración y arquitectura | High | 8 | Sprint 1 | HU, Backend, Documentation | In Review |
-| HU-02 Sistema de disparos | High | 5 | Sprint 1 | HU, Backend, UI, Testing | In Review |
-| HU-03 Sistema de colisiones | High | 5 | Sprint 2 | HU, Backend, Testing | Backlog |
-| HU-04 Vidas y estados del juego | High | 8 | Sprint 2 | HU, Backend, UI | Backlog |
-| HU-05 Puntuación y récords | High | 5 | Sprint 2 | HU, Backend, UI | Backlog |
-| HU-06 Enemigos con diferentes comportamientos | High | 8 | Sprint 3 | HU, Backend | Backlog |
-| HU-07 Niveles y dificultad progresiva | Medium | 5 | Sprint 3 | HU, Backend | Backlog |
-| HU-08 Power-Ups y mejoras | Medium | 5 | Sprint 4 | HU, Backend, UI | Backlog |
-| HU-09 Jefes finales | Medium | 13 | Sprint 4 | HU, Backend, UI | Backlog |
-| HU-10 Interfaz gráfica y UX | Medium | 8 | Sprint 4 | HU, UI | Backlog |
-| HU-11 Efectos visuales y sonoros | Medium | 8 | Sprint 5 | HU, UI | Backlog |
-| HU-12 Persistencia y estadísticas | Medium | 8 | Sprint 5 | HU, Backend, Testing | Backlog |
+| HU-01 Reestructuración y arquitectura | High | 8 | Sprint 1 | HU, Backend, Documentation | Done |
+| HU-02 Sistema de disparos | High | 5 | Sprint 1 | HU, Backend, UI, Testing | Done |
+| HU-03 Sistema de colisiones | High | 5 | Sprint 2 | HU, Backend, Testing | Done |
+| HU-04 Vidas y estados del juego | High | 8 | Sprint 2 | HU, Backend, UI | Done |
+| HU-05 Puntuación y récords | High | 5 | Sprint 2 | HU, Backend, UI | Done |
+| HU-06 Enemigos con diferentes comportamientos | High | 8 | Sprint 3 | HU, Backend | Done |
+| HU-07 Niveles y dificultad progresiva | Medium | 5 | Sprint 3 | HU, Backend | Done |
+| HU-08 Power-Ups y mejoras | Medium | 5 | Sprint 4 | HU, Backend, UI | Done |
+| HU-09 Jefes finales | Medium | 13 | Sprint 4 | HU, Backend, UI | Done |
+| HU-10 Interfaz gráfica y UX | Medium | 8 | Sprint 4 | HU, UI | Done |
+| HU-11 Efectos visuales y sonoros | Medium | 8 | Sprint 5 | HU, UI | Done |
+| HU-12 Persistencia y estadísticas | Medium | 8 | Sprint 5 | HU, Backend, Testing | Done |
 
 ## Cuerpo sugerido para cada Issue
 

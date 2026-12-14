@@ -48,6 +48,57 @@ Pista: `GameControls` → `GameManager.shoot()` → `BulletController.canShoot()
 
 ---
 
+## Etapas 2 a 5 · HU-03 a HU-12
+
+### Prompt utilizado
+> Amigo, cambiaron las cosas, este es el repositorio de GitHub que vamos a usar, hazme las historias de usuario por favor.
+
+### Respuesta obtenida (resumen)
+- Se implementaron HU-03 a HU-12 sobre la arquitectura de la Etapa 1.
+- Se agregaron 47 pruebas unitarias nuevas (66 en total), todas aprobadas.
+- Se documentó cada tarea en `docs/HISTORIAS_DE_USUARIO.md` y el plan de pruebas en `docs/PRUEBAS.md`.
+- La IA detectó dos problemas del documento del proyecto: la tabla de HU-07 repite las tareas de HU-09, y HU-08 no tiene tareas. Se propuso una solución para ambas (ver `HISTORIAS_DE_USUARIO.md`).
+
+### Errores que aparecieron durante el desarrollo y cómo se corrigieron
+| Error | Causa | Solución |
+|---|---|---|
+| Prueba "un proyectil que impacta…" fallaba | El proyectil quedaba inactivo pero seguía en la lista hasta el siguiente cuadro | Retirar los proyectiles inactivos al final de `resolveCollisions()` |
+| Prueba del jefe fallaba | La prueba ponía el proyectil fuera de la pantalla (el jefe aún estaba arriba) | Colocar al jefe en su posición final antes de dispararle |
+
+### Cambios realizados en el código
+| Paquete | Archivos nuevos o modificados |
+|---|---|
+| `model` | `GameObject`, `EnemyType`, `Enemy`, `Boss`, `EnemyBullet`, `PowerUp`, `Effects`, `Score`, `GameEvent`, `GameRecord`, `GameState` |
+| `controller` | `CollisionController`, `EnemyFactory`, `BossController`, `PowerUpController`, `EffectsController` (y ampliados los existentes) |
+| `game` | `GameManager` (ampliado), `LevelConfig` |
+| `data` | `GameRecordCodec`, `GameRepository` |
+| `audio` | `SoundManager` + sonidos en `res/raw` |
+| `ui` | `SpaceShooterApp`, pantallas, HUD, overlays, tema |
+
+### ✍️ Modificaciones que hice a la propuesta de la IA
+_Por ejemplo: cambié puntos o colores, ajusté la dificultad en `LevelConfig.kt`, corregí un error al compilar…_
+
+### ✍️ Explicación de cómo funciona (elige una historia por integrante)
+_Explica con tus palabras el recorrido del código. Ejemplos:_
+- _HU-03: ¿qué pasa desde que un proyectil toca un enemigo hasta que suben los puntos?_
+- _HU-04: ¿por qué un choque no quita varias vidas?_
+- _HU-09: ¿cómo decide el jefe en qué fase está y qué ataque usa?_
+- _HU-12: ¿cómo se guarda una partida y cómo se lee al abrir la app?_
+
+### ✍️ Evidencias de pruebas
+- [ ] Captura de `./gradlew test` en verde (66 pruebas)
+- [ ] Capturas o video de las 15 pruebas manuales de `docs/PRUEBAS.md`
+
+### Preguntas para la sustentación
+1. ¿Por qué `CollisionController` no resta vidas ni suma puntos directamente?
+2. ¿Qué hace `active = false` en un proyectil y qué pasaría sin eso?
+3. ¿Cómo agregarías un séptimo tipo de enemigo? ¿Qué archivos cambiarías?
+4. ¿Por qué `GameManager` emite `GameEvent` en lugar de reproducir sonidos?
+5. ¿Por qué se eligió DataStore y no Room?
+6. ¿Qué pasa con la partida si recibes una llamada mientras juegas?
+
+---
+
 ## Plantilla para las siguientes historias
 
 ### HU-XX · Nombre
