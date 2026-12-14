@@ -42,3 +42,4 @@ O en Android Studio: clic derecho sobre `app/src/test/java` â€º **Run 'Tests inâ
 - [Reporte de pruebas unitarias](docs/evidencias/REPORTE_PRUEBAS.md)
 - [Backlog para GitHub Projects](docs/BACKLOG_GITHUB.md)
 - [Evidencias del uso de IA](docs/EVIDENCIAS_IA.md)
+- [Evidencias de los videos](https://drive.google.com/drive/u/0/folders/1KJU_VG5wWxiifWxA_-rxJ-40YnzOpqcM)
