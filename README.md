@@ -38,6 +38,7 @@ O en Android Studio: clic derecho sobre `app/src/test/java` › **Run 'Tests in�
 
 - [Arquitectura](docs/ARQUITECTURA.md)
 - [Historias de usuario implementadas (HU-01 a HU-12)](docs/HISTORIAS_DE_USUARIO.md)
+- [**Lista de evidencias (empezar aquí)**](docs/LISTA_EVIDENCIAS.md)
 - [Plan de pruebas manuales](docs/PRUEBAS.md)
 - [Reporte de pruebas unitarias](docs/evidencias/REPORTE_PRUEBAS.md)
 - [Backlog para GitHub Projects](docs/BACKLOG_GITHUB.md)
